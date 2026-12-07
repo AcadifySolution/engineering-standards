@@ -8,7 +8,8 @@ still depend on usefulness, competing results, links, and actual adoption.
 
 1. State what the project does, its language or framework, and its intended use.
 2. Show a reproducible starting example and explain expected output.
-3. Link to source, tests, limitations, security reporting, and licensing terms.
+3. Link to source, tests, limitations and security reporting. State the actual
+   licensing status, including when reuse terms have not yet been granted.
 4. Use relevant GitHub topics and a real workflow badge rather than a static passing badge.
 5. Link related projects only where they help the reader complete the task.
 6. Label demonstrations, sample metrics, and proposed architecture clearly.
@@ -44,3 +45,7 @@ search visibility. Use problem-specific queries, not just the repository name.
 Do not report a top-three position without an observed result and its context.
 [Google's SEO guidance](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
 explains why indexing and first-place rankings cannot be guaranteed.
+
+For this handbook, point new readers to the [first-use adoption guide](ADOPTION.md)
+and its worksheets. No baseline or adoption figures are asserted here; record
+actual observations before reporting a change.

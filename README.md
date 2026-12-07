@@ -1,124 +1,65 @@
-# Software Engineering Standards — Git, Code Review, and Releases
+# Engineering Standards: Git, Code Review, Releases and AI
 
-> A versioned engineering handbook for secure software development, Git workflows, code review, software releases, and AI-assisted engineering.
+A practical Markdown handbook for engineers and teams who want to make software
+changes easier to review, release and maintain. It offers a starting point for
+Git workflows, secure coding, peer review, release planning and AI-assisted work.
+Choose practices that fit your service and confirm which controls are actually
+enforced in each repository.
 
-## Choose a starting point
+## Start with one pull request
 
-- Set up a team workflow with [branching and Git guidance](standards/branching-git.md).
-- Review a pull request with the [peer review checklist](standards/peer-reviews.md).
-- Prepare a release using [release management guidance](standards/release-management.md).
+1. Pick an active change and read the [review guidance](standards/peer-reviews.md).
+2. Use the [pull request review worksheet](templates/pull-request-review.md) to
+   record the change's risks, verification and unresolved decisions.
+3. Ask the relevant reviewer to check the evidence and record the outcome.
+4. After the change, use the [adoption guide](ADOPTION.md) to decide which
+   practices should become a team norm and who will maintain them.
 
-See [DISCOVERY.md](DISCOVERY.md) for a practical guide to documenting public
-projects, sharing reproducible examples, and measuring discovery honestly.
+For a deployment, start with the [release worksheet](templates/release.md).
+For a model-backed feature, use the [AI evaluation worksheet](templates/ai-evaluation.md)
+and [AI-assisted engineering guidance](standards/ai-assisted-engineering.md).
+Templates are starting points: adapt them to the change and mark non-applicable
+items with a reason rather than claiming checks were performed.
 
-## What is this repository?
+## Explore the handbook
 
-**Acadify Solution Engineering Standards** is a practical, reusable software engineering handbook for teams that want consistent development practices across the software delivery lifecycle.
+| Need                                                  | Guide                                                           |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| Create a branch and prepare a change                  | [Git workflow](standards/branching-git.md)                      |
+| Design and review code with security in mind          | [Coding and security practices](standards/coding-practices.md)  |
+| Review a change                                       | [Peer reviews](standards/peer-reviews.md)                       |
+| Plan a release and recovery                           | [Release management](standards/release-management.md)           |
+| Work with coding assistants and model-backed features | [AI-assisted engineering](standards/ai-assisted-engineering.md) |
+| Agree ownership, scope and exceptions                 | [Adoption guide](ADOPTION.md) and [governance](GOVERNANCE.md)   |
+| Contribute a correction                               | [Contributing](CONTRIBUTING.md)                                 |
+| Report a security issue privately                     | [Security policy](SECURITY.md)                                  |
 
-It covers:
+Guidance is a proposed baseline, not proof that a GitHub protection, production
+control, certification or policy is in place. Repository maintainers must
+inspect actual settings and assign owners before relying on them. The handbook
+is not legal, regulatory or security certification advice.
 
-- Git branching, commits, pull requests, and collaboration
-- Secure and maintainable coding practices
-- Peer code review standards
-- Release management, rollback, and production verification
-- Engineering governance and contribution workflows
-- Automated Markdown and formatting quality checks
+## Contribute and validate
 
-The handbook is designed for **software engineers, backend developers, frontend developers, full-stack developers, DevOps engineers, QA engineers, technical leads, engineering managers, and teams adopting AI-assisted development workflows**.
+Use a supported Node.js version from [`package.json`](package.json), then run:
 
-## Core standards
+```bash
+npm ci
+npm run lint
+```
 
-| Topic              | Guidance                                              |
-| ------------------ | ----------------------------------------------------- |
-| Git workflow       | [Branching & Git](standards/branching-git.md)         |
-| Secure coding      | [Coding Practices](standards/coding-practices.md)     |
-| Code review        | [Peer Reviews](standards/peer-reviews.md)             |
-| Software releases  | [Release Management](standards/release-management.md) |
-| Governance         | [Engineering Standards Governance](GOVERNANCE.md)     |
-| Contributions      | [Contributing Guide](CONTRIBUTING.md)                 |
-| Security reporting | [Security Policy](SECURITY.md)                        |
-
-## Why use engineering standards?
-
-A shared engineering standard reduces ambiguity across teams. Instead of relying on individual habits, projects can use explicit rules for:
-
-- branch and pull-request workflows
-- coding quality and security
-- review expectations
-- release readiness
-- operational ownership
-- documentation and governance
-
-The goal is not bureaucracy. The goal is **repeatable engineering quality**.
-
-## AI-assisted software engineering
-
-AI coding assistants and generative AI can accelerate implementation, but engineering teams still need human review, security controls, tests, and production verification.
-
-For AI-assisted development, this handbook provides a foundation for applying familiar engineering controls to AI-generated or AI-assisted changes:
-
-1. Define the intended behavior.
-2. Review generated code like human-written code.
-3. Validate security, correctness, dependencies, and data handling.
-4. Run automated checks.
-5. Review the change before merge.
-6. Verify behavior after release.
-
-This repository can serve as a starting point for extending standards around **LLM applications, RAG systems, prompt engineering, AI evaluation, model integrations, AI security, and responsible AI development**.
-
-## Frequently asked questions
-
-### What are software engineering standards?
-
-Software engineering standards are documented practices and rules that help teams build, review, release, and maintain software consistently.
-
-This repository provides practical standards for Git workflows, coding practices, peer review, release management, security, and engineering governance.
-
-### What should a software engineering handbook contain?
-
-A useful engineering handbook commonly covers development workflows, coding standards, code review, security, testing, release management, incident or operational practices, and governance.
-
-This repository organizes those practices into focused, versioned Markdown documents.
-
-### What is a good Git branching strategy?
-
-A good branching strategy should make collaboration predictable, keep changes reviewable, and support safe releases. The appropriate model depends on the team's deployment and release workflow.
-
-See [Branching & Git](standards/branching-git.md) for the documented approach used by this handbook.
-
-### What makes a good code review process?
-
-A good code review process checks correctness, maintainability, security, test coverage, compatibility, and release impact while keeping reviews focused and actionable.
-
-See [Peer Reviews](standards/peer-reviews.md).
-
-### How should AI-generated code be reviewed?
-
-AI-generated code should be treated as code that requires normal engineering verification. Reviewers should check behavior, security, dependencies, tests, data handling, and maintainability rather than assuming generated code is correct.
-
-### How should software releases be managed?
-
-A release process should define readiness checks, deployment verification, rollback options, ownership, and post-release validation.
-
-See [Release Management](standards/release-management.md).
-
-## Quality and maintenance
-
-The repository uses automated formatting and Markdown linting through GitHub Actions. Changes are reviewed through the repository contribution workflow, with ownership and security guidance documented separately.
-
-**Current handbook version:** 1.1.1
-
-**Last reviewed:** 2026-09-30
+See [Contributing](CONTRIBUTING.md) for the review process and local checks.
+The repository's GitHub Actions workflow checks documentation changes; a green
+check does not establish the correctness of every engineering recommendation.
+[Discovery guidance](DISCOVERY.md) explains how to share and measure a public
+project without overstating results. The historical [maintenance record](MAINTENANCE.md)
+describes an earlier scoped review, not the current state of every project.
 
 ## License and reuse
 
-Before adopting these standards in another organization, review the repository's license and governance terms. Teams may adapt the practices to their architecture, regulatory environment, deployment model, and risk profile.
+This repository currently has no standalone license, and its package metadata
+says `UNLICENSED`. Public visibility alone does not grant permission to copy,
+adapt or redistribute the material. Ask the owner about reuse terms before
+using these documents outside an authorized context.
 
----
-
-**Acadify Solution Engineering Standards** is maintained as a living handbook. Standards evolve as engineering practices, software architectures, security expectations, and AI-assisted development workflows change.
-
-## Repository maintenance
-
-See [the public repository maintenance record](MAINTENANCE.md) for the latest scoped
-review, validation evidence, unresolved dependency findings, and repeatable workflow.
+Built by [Acadify Solution](https://acadifysolution.com).

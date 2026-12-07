@@ -1,111 +1,38 @@
-# Git Branching & Commit Guidelines
+# Git branching and commit guidance
 
-To maintain continuous integration, clean release lineages, and straightforward rollbacks, all Acadify Solution projects follow a disciplined Git workflow.
+This guide offers a starting point for teams using GitHub and short-lived branches. A project owner should record the adopted workflow, allowed exceptions and actual branch rules in the project repository. This guide does not configure protection or establish that a rule is enforced.
 
----
+## Branch and integrate
 
-## 🌿 Branching Model: Trunk-Based Development
+1. Start from the latest default branch and make a focused change. Use the repository's naming convention; examples include `feat/search`, `fix/token-refresh`, `docs/setup`, `hotfix/login` and `codex/review-checks`.
+2. Keep branches small and integrate frequently. For work that cannot be delivered in one change, agree on safe increments, compatibility and, where useful, feature flags. A three-day target may suit some teams, but choose a cadence appropriate to the work.
+3. Open a pull request describing the behavior, risks and verification. Link the relevant issue when one exists. See [peer review guidance](peer-reviews.md).
+4. Before merging, confirm the current base branch, required reviews and checks in GitHub. Follow any repository rules and do not bypass them. Where a control is not configured, record the verification actually performed and the reason.
+5. Merge with a method supported by the repository and team. Delete a merged branch only after confirming it is no longer needed by another contributor or release.
 
-We follow a **Trunk-Based Development** model. Developers work in short-lived feature branches, merge them into `main` frequently, and avoid long-running divergence.
+## Updating a branch safely
 
-### Branch Categories and Naming Conventions
-
-All branch names must be lowercase, hyphen-delimited, and prefixed with a standardized type:
-
-| Branch Prefix | Purpose                                     | Example                      |
-| :------------ | :------------------------------------------ | :--------------------------- |
-| `feat/`       | A new feature or capability                 | `feat/llm-pii-masking`       |
-| `fix/`        | A bug fix                                   | `fix/oauth-refresh-token`    |
-| `refactor/`   | Code refactoring without behavioral changes | `refactor/fastapi-routes`    |
-| `perf/`       | Performance optimization                    | `perf/vector-query-indexing` |
-| `docs/`       | Documentation changes only                  | `docs/api-specs`             |
-| `chore/`      | Maintenance tasks, dependency bumps         | `chore/upgrade-playwright`   |
-| `ci/`         | GitHub Actions or DevOps tooling changes    | `ci/configure-lint-workflow` |
-| `test/`       | Adding or updating tests                    | `test/auth-integration`      |
-
-### Branch Lifecycle & Rebase Strategy
-
-1. **Keep Lifespan Short:** Do not let feature branches diverge from `main` for more than 3 days. If a feature requires more time, merge it incrementally using feature flags.
-2. **Rebase, Don't Merge:** Use `git rebase main` instead of `git merge main` to keep your branch history linear and up-to-date.
-3. **Force-With-Lease:** When updating a remote feature branch after a rebase, never use `git push --force`. Always use `git push --force-with-lease` to avoid overwriting commits pushed by collaborators.
-
----
-
-## 🛡️ Branch Protection Rules
-
-Our GitHub repositories enforce strict protection on the `main` branch to guarantee system stability:
-
-1. **No Direct Commits:** All modifications must go through a Pull Request. Direct pushes to `main` are blocked.
-2. **Required Code Reviews:** At least **one (1) senior engineer approval** is required before a PR can be merged. Two (2) approvals are required for changes touching our core AI pipelines, HIPAA-compliant databases, or root cloud infrastructure (IaC).
-3. **Required Status Checks:** All unit tests, compliance scans, and Playwright integration suites must pass successfully before a merge is enabled.
-4. **Enforce Linear History (Squash and Merge):** We squash-merge pull requests into `main` to maintain a clean git history.
-
----
-
-## 💬 Commit Message Convention: Conventional Commits
-
-We follow the **Conventional Commits v1.0.0** specification. Consistent commit messaging allows us to generate changelogs and determine semantic version bumps automatically.
-
-### Commit Format
-
-```text
-<type>(<scope>): <description>
-
-[optional body]
-
-[optional footer(s)]
-```
-
-- **Type (Required):** Must be one of the branch prefixes (e.g., `feat`, `fix`, `refactor`, `perf`, `docs`, `chore`, `ci`, `test`).
-- **Scope (Optional but recommended):** The specific area of the codebase being changed (e.g., `auth`, `evals`, `gateway`, `db`, `iac`).
-- **Description (Required):** A short summary of the code change:
-  - Use the imperative, present tense ("add" not "added", "fix" not "fixes").
-  - Do not capitalize the first letter.
-  - Do not end the description with a period.
-
-### Examples
-
-#### Feature Implementation
-
-```text
-feat(gateway): add custom PII masking interceptor for LLM payloads
-```
-
-#### Bug Fix
-
-```text
-fix(auth): correct token validation clock skew on zero-trust proxy
-```
-
-#### Breaking Change
-
-Breaking changes must include `BREAKING CHANGE:` at the beginning of the footer or a `!` after the type/scope:
-
-```text
-feat(evals)!: deprecate legacy LangChain validation pipeline
-
-BREAKING CHANGE: The legacy validation pipeline has been removed. Switch to the Evals SDK.
-```
-
----
-
-## 🛠️ Squash-Merge & Clean-Up Hygiene
-
-### Cleaning Up Squash Commit Messages
-
-When merging a PR via the GitHub UI, **do not accept the default aggregated commit message** (which contains a list of intermediate commits like "wip", "fixed lint", or "test again").
-
-- The merger must rewrite the squash commit title to match the **Conventional Commits** format.
-- The body of the squash commit should summarize the overall feature, referencing Jira tickets or GitHub issue numbers (e.g., `Closes #123`).
-
-### Branch Cleanup
-
-Always delete the local and remote feature branch immediately after a merge.
+Fetch the current base before integrating upstream changes. Rebase or merge according to the project's history policy. Rebase rewrites commits; coordinate before rebasing a shared branch. If rewriting a published branch is authorized and necessary, `git push --force-with-lease` can guard against overwriting an unexpected remote update, but it does not replace checking the branch and coordinating with collaborators. Never force-push a protected or shared branch contrary to repository rules.
 
 ```bash
-# Delete remote branch
-git push origin --delete feat/my-feature-branch
-
-# Delete local branch
-git branch -d feat/my-feature-branch
+git fetch origin
+git switch feat/search
+git rebase origin/main
 ```
+
+Resolve conflicts and rerun relevant checks after integration. Replace the example branch and base with the actual names.
+
+## Reviews and protection
+
+As a starting practice, obtain an independent review for behavior changes, with security, data or infrastructure expertise when risk warrants it. Agree on the review count and required checks for each project. Review availability and merge permissions are configured separately from this document; verify them in the repository rather than assuming a particular rule or test exists. See [GitHub's branch protection documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+## Commit messages
+
+Use a descriptive, imperative summary. Teams may adopt [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) to make change intent easier to scan:
+
+```text
+feat(search): add source filtering
+fix(auth): reject expired tokens
+```
+
+For a breaking change, describe the affected interface and migration in the commit or pull request. Automated versioning or changelog generation should only be claimed where a project actually configures it. For a squash merge, ensure the final message describes the complete change.
