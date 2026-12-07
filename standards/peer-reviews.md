@@ -1,113 +1,31 @@
-# Peer Review Guidelines
+# Peer review guidance
 
-Peer reviews at Acadify Solution are a cornerstone of our software development lifecycle. They are not merely a gatekeeping step; they serve as our primary mechanism for knowledge sharing, cross-training, and maintaining system security and compliance.
+Review helps find defects and share context. The project owner defines reviewer requirements, expected response times and escalation paths; repository rules determine what GitHub enforces. This guide recommends an independent reviewer, with additional domain expertise for high-impact security, data, infrastructure or AI changes. It does not claim a fixed approval count or service level across projects.
 
-We require at least **one (1) senior engineer approval** on all pull requests, and recommend **two (2)** for changes affecting database schemas, cloud infrastructure, or critical AI pipelines.
+## Author checklist
 
----
+- [ ] Explain the problem, intended behavior and any compatibility or migration impact.
+- [ ] Keep the change reviewable; split independent work when useful, while preserving a complete working change.
+- [ ] Provide commands and results for relevant tests, lint and manual checks. Name skipped tests and remaining uncertainty. Coverage targets are project decisions; a percentage alone does not demonstrate meaningful tests.
+- [ ] Describe security, privacy, accessibility, operational and rollback implications where relevant.
+- [ ] Remove credentials, private data and unnecessary generated files from the diff. If a secret was exposed, follow the incident response process; deleting it from the diff is not sufficient remediation.
+- [ ] Request reviewers with the knowledge and access needed, and identify questions or tradeoffs that need a decision.
 
-## ✍️ Author's Checklist: Before Requesting Review
+## Reviewer checklist
 
-As a PR author, it is your responsibility to ensure the PR is clean, readable, and ready for inspection. Complete the following self-audit before requesting reviewers:
+1. **Behavior:** Does the change solve the stated problem? Check boundary conditions, failure paths and compatibility with existing callers.
+2. **Security and privacy:** Are authentication and authorization enforced for the actual resource? Are secrets, logs, inputs and outputs handled safely? Is sensitive data sent only to approved destinations?
+3. **Data and reliability:** Are migrations and concurrency safe? Are timeouts, retries, idempotency, resource limits and recovery appropriate for the operation?
+4. **Evidence:** Do tests assert meaningful behavior across important boundaries? Are mocks complemented by appropriate integration or contract tests? Are the reported checks for this revision?
+5. **Maintainability and operations:** Can the team understand, deploy, monitor and roll back the change? Are documentation and ownership updated where needed?
+6. **AI-assisted changes:** Is a person accountable for reviewing generated code, dependencies, tests and claims? Are prompts, retrieved content and generated output treated as untrusted where relevant?
 
-### 1. Scope & Size
+## Constructive feedback
 
-- **Keep it Focused:** The PR should address a single, logical issue or feature. If a task requires modifying multiple components, split the work into separate, smaller PRs.
-- **Limit PR Size:** Aim for PRs under **400 lines of code changes** (excluding auto-generated code like DB migrations or dependency locks). Smaller PRs are reviewed faster and result in higher-quality feedback.
+Describe the observed issue, its impact, and a reproducible case or concrete alternative. Label blocking issues clearly; distinguish suggestions and questions from requirements. Example: `BLOCKER: A caller can fetch another tenant's document by changing its ID. Enforce authorization on the selected document and add a cross-tenant test.`
 
-### 2. Verification
+The author should respond to each blocking issue with a fix or an agreed, recorded decision. If a discussion stalls, involve an appropriate owner and record the outcome in the pull request. Agree locally on response expectations and backup reviewers; do not claim a universal review SLA.
 
-- **Compile & Lint:** Confirm the code compiles, lints, and formats cleanly locally.
-- **Test Coverage:** Ensure all existing tests pass and new unit/integration tests cover your modifications. Check that coverage doesn't drop below the 80% baseline.
-- **Provide Evidence:** Include CLI test runs, mock outputs, or browser screenshots in the Pull Request template description.
+## Merge and recovery
 
-### 3. Cleanliness Check
-
-- No leftover debug print statements (`print()`, `console.log()`), commented-out code blocks, or temporary scratch files.
-- All environment variables or credentials are removed and stored in secret stores.
-
----
-
-## 🔍 Reviewer's Checklist: What to Look For
-
-Reviewers should evaluate the code based on the following prioritized categories:
-
-```mermaid
-graph TD
-    A[Review Priorities] --> B[1. Security & Compliance]
-    A --> C[2. Architecture & Design]
-    A --> D[3. Reliability & Performance]
-    A --> E[4. Readability & Styling]
-
-    B --> B1["PII sanitization<br/>Least-privilege Access<br/>Data encryption"]
-    C --> C1["Separation of concerns<br/>Correct dependency routing<br/>No code duplication"]
-    D --> D1["N+1 database queries<br/>Proper timeout/retry handles<br/>Memory safety"]
-    E --> E1["Descriptive naming<br/>Clear code comments<br/>Adherence to lint rules"]
-```
-
-### 1. Security & Compliance (Highest Priority)
-
-- Is there any potential exposure of Protected Health Information (PHI) or personally identifiable information (PII)?
-- Are inputs sanitized and queries parameterized (no SQL injection vectors)?
-- Are authorization checks enforced at the entry points of new API endpoints?
-
-### 2. Architecture & System Design
-
-- Does this implementation adhere to our service boundary limits?
-- Are dependencies flowing in the correct direction?
-- Is there code duplication that should be abstracted into shared services?
-
-### 3. Reliability & Performance
-
-- Does this change introduce potential memory leaks or resource leaks (e.g., database connections left open, unclosed file descriptors)?
-- Are database queries indexed properly? Review for potential N+1 query patterns.
-- Are outbound service calls configured with reasonable timeouts and backoff strategies?
-
-### 4. Readability & Maintainability
-
-- Are variable, function, and class names descriptive of their intent?
-- Is complex, non-obvious logic explained with concise, inline documentation?
-- Are unit tests actually asserting correct behavior, including edge cases and failure paths?
-
----
-
-## 💬 Reviewer SLAs & Resolving Disputes
-
-### Reviewer Response SLA
-
-We target a **24-hour response SLA** for initial reviews on pull requests. If you are assigned to a PR and cannot review it within this timeframe due to other priorities, notify the author immediately and re-assign the PR to another team member or back to the pool.
-
-### Resolving Technical Disagreements
-
-Disagreements on implementation patterns or design choices are natural.
-
-1. **Avoid Comment Wars:** If a discussion on a PR goes back and forth for more than **3 comments** without resolution, stop commenting.
-2. **Take it Synchronous:** The author and reviewer must jump on a quick huddle (Slack or Google Meet) to discuss the trade-offs.
-3. **Escalation Path:** If an agreement cannot be reached during the call, escalate the discussion to the pod lead or the Engineering Director, who will make the final decision.
-4. **Document the Outcome:** Once resolved, document the decision in the PR comments for future reference before merging.
-
----
-
-## 💬 Code Review Etiquette & Feedback Severity
-
-To keep reviews constructive and clear, we prefix comments with standard severity tags. This helps the author understand what needs to be fixed immediately versus what is optional.
-
-| Prefix               | Meaning                                                 | Action Required                                                                                  | Example                                                                                                                           |
-| :------------------- | :------------------------------------------------------ | :----------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| 🛑 **`BLOCKER:`**    | Critical defect, security leak, or architectural error. | **Must be resolved** before the pull request can be merged.                                      | `BLOCKER: Outbound payload does not pass through the PII masking interceptor. This violates HIPAA compliance.`                    |
-| ⚠️ **`SUGGESTION:`** | Alternative implementation path or optimization.        | **Recommended**, but the author has the final say.                                               | `SUGGESTION: We could use a Set lookup here instead of searching the array, changing runtime from O(N) to O(1).`                  |
-| 💡 **`NIT:`**        | Small visual change, minor style preference, or typos.  | **Optional**. The author should address if simple, but doesn't block merge.                      | `NIT: Typo in the error log message: 'recieved' should be 'received'.`                                                            |
-| ❓ **`QUESTION:`**   | Inquiry about design intent or logic.                   | **Required explanation**. Does not necessarily block merge unless the response reveals an issue. | `QUESTION: Why did we choose to cache this query result for 1 hour instead of 5 minutes? Are we concerned about stale user data?` |
-
----
-
-## 🚥 Merging and Reversion Policies
-
-### Who Merges?
-
-- **The Author Merges:** Once all blocking comments are addressed, CI checks are green, and approvals are granted, the **author of the PR** executes the merge. This ensures the author controls deployment timing and is available to monitor the rollout.
-
-### Reversion Policy
-
-- **Revert First, Debug Later:** If a merged PR triggers a production degradation, crash, or compliance failure in the staging/production environments, the release manager or on-call engineer will **immediately revert the merge commit**.
-- Do not try to "hotfix forward" on `main` unless the fix is trivial and can be verified in under 5 minutes. Reverting ensures system stability while the author investigates the issue locally on a separate branch.
+Before merge, confirm the current head, required approvals and status checks in GitHub. The person merging should have authority to do so and know the rollout and recovery plan. Do not self-approve or bypass protections. If a release causes harm, the incident owner should choose the safest mitigation: disable a flag, roll back, roll forward, or use a tested recovery procedure. Data migrations and external side effects can make a simple revert unsafe; record the decision and follow through with verification.

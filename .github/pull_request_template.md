@@ -19,6 +19,7 @@
 - [ ] Coding & security
 - [ ] Peer review
 - [ ] Release management
+- [ ] AI-assisted engineering
 - [ ] Repository tooling
 - [ ] No standards behavior change
 
